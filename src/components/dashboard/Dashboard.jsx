@@ -37,12 +37,16 @@ export const Dashboard = ({ onOpenNewLeadModal, onOpenNewClaimModal }) => {
             Administra el ciclo completo del cliente: captación de prospectos, emisión automática de pólizas por cierre de venta y seguimiento en línea del avance de reclamos.
           </p>
           <div className="flex flex-wrap gap-3 mt-5">
-            <button
+           
+            {/*
+             <button
               onClick={onOpenNewLeadModal}
               className="bg-[#1A237E] hover:bg-[#283593] text-white font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center space-x-2 transition-all shadow-sm"
             >
               <span>+ Nuevo Prospecto</span>
             </button>
+             */}
+            {/*
             <button
               onClick={onOpenNewClaimModal}
               className="bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center space-x-2 transition-all shadow-sm"
@@ -50,6 +54,8 @@ export const Dashboard = ({ onOpenNewLeadModal, onOpenNewClaimModal }) => {
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Registrar Siniestro</span>
             </button>
+             */}
+            
           </div>
         </div>
       </div>

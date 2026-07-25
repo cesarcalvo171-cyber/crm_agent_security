@@ -32,7 +32,7 @@ export const ClientList = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 p-6 rounded-2xl shadow-sm">
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center space-x-2">
-            <span>Directorio de Clientes (Portafolio 360°)</span>
+            <span>Directorio de Clientes</span>
             <span className="text-xs px-2.5 py-0.5 rounded-lg bg-[#E8EAF6] text-[#1A237E] font-bold border border-[#3F51B5]/20">
               {clientes.length} Clientes Activos
             </span>

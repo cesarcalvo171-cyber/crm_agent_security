@@ -1,15 +1,9 @@
 import React, { useState } from 'react';
 import { useCRM } from '../../context/CRMContext';
 import {
-  FileCheck2,
-  Search,
-  Car,
-  HeartPulse,
-  Building2,
-  Home,
-  Plane,
   Clock,
-  ShieldCheck
+  ShieldCheck,
+  Search
 } from 'lucide-react';
 
 export const PolicyList = () => {
@@ -26,20 +20,11 @@ export const PolicyList = () => {
   });
 
   const getBranchBadge = (ramoId) => {
-    switch (ramoId) {
-      case 'vehicular':
-        return <span className="flex items-center space-x-1 text-[#1A237E] font-semibold"><Car className="w-3.5 h-3.5" /> <span>Vehicular</span></span>;
-      case 'personal':
-        return <span className="flex items-center space-x-1 text-rose-700 font-semibold"><HeartPulse className="w-3.5 h-3.5" /> <span>Salud / Vida</span></span>;
-      case 'empresarial':
-        return <span className="flex items-center space-x-1 text-[#EF6C00] font-semibold"><Building2 className="w-3.5 h-3.5" /> <span>Empresarial</span></span>;
-      case 'casa':
-        return <span className="flex items-center space-x-1 text-[#2E7D32] font-semibold"><Home className="w-3.5 h-3.5" /> <span>Casa / Hogar</span></span>;
-      case 'viajes':
-        return <span className="flex items-center space-x-1 text-purple-700 font-semibold"><Plane className="w-3.5 h-3.5" /> <span>Viajes</span></span>;
-      default:
-        return <span className="text-slate-700 capitalize">{ramoId}</span>;
-    }
+    return (
+      <span className="inline-block px-2.5 py-1 rounded-md bg-yellow-100 border border-slate-200 text-black uppercase font-bold text-[10px] tracking-wider">
+        {ramoId}
+      </span>
+    );
   };
 
   return (

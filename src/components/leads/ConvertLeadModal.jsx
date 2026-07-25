@@ -230,7 +230,7 @@ export const ConvertLeadModal = ({ lead, isOpen, onClose }) => {
                   className="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20 flex items-center space-x-2"
                 >
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Emitir Póliza y Agendar WhatsApp 30d</span>
+                  <span>Emitir Póliza </span>
                 </button>
               </div>
             </Form>

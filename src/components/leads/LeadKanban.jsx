@@ -7,7 +7,8 @@ import {
   DollarSign,
   LayoutGrid,
   List,
-  Search
+  Search,
+  ChevronDown
 } from 'lucide-react';
 
 export const LeadKanban = ({ onOpenNewLeadModal }) => {
@@ -16,6 +17,15 @@ export const LeadKanban = ({ onOpenNewLeadModal }) => {
   const [activeLeadDrawer, setActiveLeadDrawer] = useState(null);
   const [viewMode, setViewMode] = useState('kanban'); // 'kanban' | 'list'
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Pagination state per column for Kanban view (default 10 leads per column)
+  const [columnLimits, setColumnLimits] = useState({
+    nuevo: 10,
+    contactado: 10,
+    cotizado: 10,
+    ganado: 10,
+    perdido: 10
+  });
 
   const stages = [
     { id: 'nuevo', label: '1. Nuevo Prospecto', headerBadge: 'bg-slate-100 text-slate-800 border-slate-300' },
@@ -31,6 +41,13 @@ export const LeadKanban = ({ onOpenNewLeadModal }) => {
       l.ramo.toLowerCase().includes(searchTerm.toLowerCase()) ||
       l.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const handleLoadMore = (stageId) => {
+    setColumnLimits((prev) => ({
+      ...prev,
+      [stageId]: (prev[stageId] || 10) + 10
+    }));
+  };
 
   return (
     <div className="space-y-6">
@@ -87,6 +104,9 @@ export const LeadKanban = ({ onOpenNewLeadModal }) => {
           {stages.map((stage) => {
             const stageLeads = filteredLeads.filter((l) => l.etapa === stage.id);
             const totalStageAmount = stageLeads.reduce((sum, l) => sum + (l.primaEstimada || 0), 0);
+            const currentLimit = columnLimits[stage.id] || 10;
+            const visibleLeads = stageLeads.slice(0, currentLimit);
+            const hasMore = stageLeads.length > currentLimit;
 
             return (
               <div
@@ -100,7 +120,7 @@ export const LeadKanban = ({ onOpenNewLeadModal }) => {
                       {stage.label}
                     </span>
                     <span className="text-xs font-extrabold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-slate-200">
-                      {stageLeads.length}
+                      {visibleLeads.length} / {stageLeads.length}
                     </span>
                   </div>
 
@@ -113,8 +133,8 @@ export const LeadKanban = ({ onOpenNewLeadModal }) => {
                 </div>
 
                 {/* Cards List */}
-                <div className="space-y-4 flex-1 overflow-y-auto pr-1">
-                  {stageLeads.map((lead) => (
+                <div className="space-y-5 flex-1 overflow-y-auto pr-2">
+                  {visibleLeads.map((lead) => (
                     <div
                       key={lead.id}
                       className="corp-card p-5 rounded-2xl border border-slate-200 space-y-3 shadow-sm bg-white"
@@ -180,6 +200,17 @@ export const LeadKanban = ({ onOpenNewLeadModal }) => {
                     <div className="text-center py-8 text-xs text-slate-400 border border-dashed border-slate-300 rounded-2xl">
                       Sin prospectos en esta etapa
                     </div>
+                  )}
+
+                  {/* Load More Button per Column */}
+                  {hasMore && (
+                    <button
+                      onClick={() => handleLoadMore(stage.id)}
+                      className="w-full py-2.5 px-4 bg-white hover:bg-slate-100 border border-slate-200 text-[#1A237E] text-xs font-bold rounded-xl transition-all shadow-xs flex items-center justify-center space-x-1.5"
+                    >
+                      <span>Cargar 10 más ({stageLeads.length - currentLimit} restantes)</span>
+                      <ChevronDown className="w-4 h-4 text-[#1A237E]" />
+                    </button>
                   )}
                 </div>
               </div>
