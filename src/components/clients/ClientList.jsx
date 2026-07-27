@@ -187,19 +187,45 @@ export const ClientList = () => {
                 <FileCheck2 className="w-4 h-4 text-[#1A237E]" />
                 <span>Pólizas Contratadas</span>
               </h4>
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {polizas
                   .filter((p) => p.clienteId === activeClient360.id)
-                  .map((p) => (
-                    <div key={p.id} className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-900">{p.numeroPoliza} ({p.ramo.toUpperCase()})</span>
-                        <span className="text-[#2E7D32] font-bold">${p.montoPrima} / año</span>
+                  .map((p) => {
+                    // Calculadora de recordatorios
+                    const expiryDate = new Date(p.fechaVencimiento + 'T00:00:00');
+                    const subtractDays = (days) => {
+                      const d = new Date(expiryDate);
+                      d.setDate(d.getDate() - days);
+                      return d.toLocaleDateString();
+                    };
+
+                    return (
+                      <div key={p.id} className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-slate-900">{p.numeroPoliza} ({p.ramo.toUpperCase()})</span>
+                          <span className="text-[#2E7D32] font-bold">${p.montoPrima} / año</span>
+                        </div>
+                        <div className="flex justify-between items-center text-slate-500">
+                          <span>Compañía: {p.aseguradora}</span>
+                          <span className="text-[11px] px-2 py-0.5 rounded-md bg-orange-100 text-[#EF6C00] font-bold">Vence: {p.fechaVencimiento}</span>
+                        </div>
+                        
+                        {/* Recordatorio WhatsApp */}
+                        <div className="mt-3 pt-3 border-t border-slate-200">
+                          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <Mail className="w-3 h-3 text-[#1A237E]" /> 
+                            Envío de Recordatorio por WhatsApp
+                          </div>
+                          <div className="bg-white border border-slate-200 p-2.5 rounded-lg flex items-center justify-between">
+                            <span className="text-[11px] font-semibold text-slate-600">Fecha de envío (30 días antes):</span>
+                            <span className="text-xs font-bold text-[#1A237E] bg-[#E8EAF6] px-2 py-0.5 rounded-md border border-[#3F51B5]/20">
+                              {subtractDays(30)}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-slate-500">Compañía: {p.aseguradora}</div>
-                      <div className="text-[11px] text-[#EF6C00] font-bold">Vence: {p.fechaVencimiento}</div>
-                    </div>
-                  ))}
+                    );
+                  })}
               </div>
             </div>
 

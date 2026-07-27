@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useCRM } from '../../context/CRMContext';
-import { Plus, Building2, CheckCircle2 } from 'lucide-react';
+import { Plus, Building2, CheckCircle2, MessageSquare } from 'lucide-react';
+import { WhatsAppDashboard } from './WhatsAppDashboard';
 
 export const AdminPanel = () => {
   const { ramos, setRamos, aseguradoras, addAseguradora, showToast } = useCRM();
-  const [activeTab, setActiveTab] = useState('ramos');
+  const [activeTab, setActiveTab] = useState('whatsapp');
 
   const [newRamoName, setNewRamoName] = useState('');
   const [newRamoCommission, setNewRamoCommission] = useState('18%');
@@ -40,17 +41,28 @@ export const AdminPanel = () => {
           <h2 className="text-lg font-bold text-slate-900 flex items-center space-x-2">
             <span>Panel de Configuración Administrativa</span>
             <span className="text-xs px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 font-bold border border-purple-200">
-              Ruta /admin Exclusiva
+              Ruta /admin Exclusiva (Solo Admin)
             </span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Módulo independiente para administradores: gestión de ramos de seguro, porcentajes de comisión y registro de compañías aseguradoras.
+            Gestión de ramos de seguro, aseguradoras aliadas y monitoreo en tiempo real de notificaciones de WhatsApp.
           </p>
         </div>
       </div>
 
       {/* Tabs */}
       <div className="flex items-center space-x-2 border-b border-slate-200 pb-2">
+        <button
+          onClick={() => setActiveTab('whatsapp')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center space-x-1.5 ${
+            activeTab === 'whatsapp'
+              ? 'bg-[#1A237E] text-white shadow-sm'
+              : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>Monitor WhatsApp / Renovaciones</span>
+        </button>
         <button
           onClick={() => setActiveTab('ramos')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
@@ -72,6 +84,9 @@ export const AdminPanel = () => {
           Compañías Aseguradoras Aliadas ({aseguradoras.length})
         </button>
       </div>
+
+      {/* Content: WhatsApp Dashboard */}
+      {activeTab === 'whatsapp' && <WhatsAppDashboard />}
 
       {/* Content: Ramos */}
       {activeTab === 'ramos' && (

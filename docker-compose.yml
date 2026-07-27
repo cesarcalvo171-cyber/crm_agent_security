@@ -1,0 +1,26 @@
+services:
+  redis:
+    image: redis:alpine
+    container_name: seguros_redis
+    ports:
+      - "6380:6379"   # Puerto externo 6380 — CMR_Cobranza usa 6379
+    restart: always
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: seguros_n8n
+    ports:
+      - "5679:5678"   # Puerto externo 5679 — CMR_Cobranza usa 5678
+    environment:
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - WEBHOOK_URL=http://localhost:5679/
+    volumes:
+      - seguros_n8n_data:/home/node/.n8n
+    restart: always
+    depends_on:
+      - redis
+
+volumes:
+  seguros_n8n_data:

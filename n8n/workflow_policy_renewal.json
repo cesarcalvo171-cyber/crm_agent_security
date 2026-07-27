@@ -1,0 +1,267 @@
+{
+  "name": "CMR_Seguros: Envío de Recordatorios de Renovación de Pólizas",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "policy-renewal",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000001",
+      "name": "Webhook (Recibe Batch de Pólizas)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [-900, 128]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.recipients",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000002",
+      "name": "Iterar Pólizas por Cliente",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 1,
+      "position": [-680, 128]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v19.0/{{YOUR_PHONE_NUMBER_ID}}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{YOUR_META_ACCESS_TOKEN}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.whatsapp_number }}\",\n  \"type\": \"template\",\n  \"template\": {\n    \"name\": \"{{YOUR_RENEWAL_TEMPLATE_NAME}}\",\n    \"language\": { \"code\": \"es\" },\n    \"components\": [\n      {\n        \"type\": \"body\",\n        \"parameters\": [\n          { \"type\": \"text\", \"text\": \"{{ $json.client_name }}\" },\n          { \"type\": \"text\", \"text\": \"{{ $json.policy_number }}\" },\n          { \"type\": \"text\", \"text\": \"{{ $json.ramo }}\" },\n          { \"type\": \"text\", \"text\": \"{{ $json.aseguradora }}\" },\n          { \"type\": \"text\", \"text\": \"{{ $json.expiry_date }}\" },\n          { \"type\": \"text\", \"text\": \"{{ $json.days_remaining }}\" }\n        ]\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000003",
+      "name": "Enviar WhatsApp (Meta API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [-460, 128],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.error ? true : false }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000004",
+      "name": "¿Envío Exitoso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [-240, 128]
+    },
+    {
+      "parameters": {
+        "useCustomSchema": false,
+        "operation": "insert",
+        "tableId": "seg_notifications_sent",
+        "dataToSend": "defineBelow",
+        "fieldsToSend": {
+          "properties": [
+            {
+              "column": "campaign_id",
+              "value": "={{ $node[\"Webhook (Recibe Batch de Pólizas)\"].json.body.campaign_id }}"
+            },
+            {
+              "column": "poliza_id",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.poliza_id }}"
+            },
+            {
+              "column": "client_name",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.client_name }}"
+            },
+            {
+              "column": "whatsapp_number",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.whatsapp_number }}"
+            },
+            {
+              "column": "policy_number",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.policy_number }}"
+            },
+            {
+              "column": "ramo",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.ramo }}"
+            },
+            {
+              "column": "aseguradora",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.aseguradora }}"
+            },
+            {
+              "column": "expiry_date",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.expiry_date }}"
+            },
+            {
+              "column": "days_remaining",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.days_remaining }}"
+            },
+            {
+              "column": "status",
+              "value": "delivered"
+            },
+            {
+              "column": "external_id",
+              "value": "={{ $json.messages ? $json.messages[0].id : null }}"
+            },
+            {
+              "column": "sent_at",
+              "value": "={{ new Date().toISOString() }}"
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000005",
+      "name": "Log Exitoso → seg_notifications_sent",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_CON_ID_CREDENCIAL_SUPABASE_SEGUROS",
+          "name": "Supabase Seguros (ajzpcnyzwsawkpguwddb)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "useCustomSchema": false,
+        "operation": "insert",
+        "tableId": "seg_notifications_sent",
+        "dataToSend": "defineBelow",
+        "fieldsToSend": {
+          "properties": [
+            {
+              "column": "campaign_id",
+              "value": "={{ $node[\"Webhook (Recibe Batch de Pólizas)\"].json.body.campaign_id }}"
+            },
+            {
+              "column": "poliza_id",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.poliza_id }}"
+            },
+            {
+              "column": "client_name",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.client_name }}"
+            },
+            {
+              "column": "whatsapp_number",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.whatsapp_number }}"
+            },
+            {
+              "column": "policy_number",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.policy_number }}"
+            },
+            {
+              "column": "ramo",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.ramo }}"
+            },
+            {
+              "column": "aseguradora",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.aseguradora }}"
+            },
+            {
+              "column": "expiry_date",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.expiry_date }}"
+            },
+            {
+              "column": "days_remaining",
+              "value": "={{ $node[\"Iterar Pólizas por Cliente\"].json.days_remaining }}"
+            },
+            {
+              "column": "status",
+              "value": "failed"
+            },
+            {
+              "column": "failed_reason",
+              "value": "={{ $json.error ? (typeof $json.error === 'string' ? $json.error : ($json.error.message || JSON.stringify($json.error))) : 'Error desconocido' }}"
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000006",
+      "name": "Log Fallido → seg_notifications_sent",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [0, 260],
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_CON_ID_CREDENCIAL_SUPABASE_SEGUROS",
+          "name": "Supabase Seguros (ajzpcnyzwsawkpguwddb)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (Recibe Batch de Pólizas)": {
+      "main": [
+        [
+          {
+            "node": "Iterar Pólizas por Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iterar Pólizas por Cliente": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp (Meta API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar WhatsApp (Meta API)": {
+      "main": [
+        [
+          {
+            "node": "¿Envío Exitoso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Envío Exitoso?": {
+      "main": [
+        [
+          {
+            "node": "Log Fallido → seg_notifications_sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Exitoso → seg_notifications_sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {}
+}
