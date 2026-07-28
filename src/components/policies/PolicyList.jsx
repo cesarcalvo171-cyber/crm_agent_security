@@ -1,15 +1,21 @@
 import React, { useState } from 'react';
 import { useCRM } from '../../context/CRMContext';
+import { NewPolicyModal } from './NewPolicyModal';
+import { EditPolicyModal } from './EditPolicyModal';
 import {
   Clock,
   ShieldCheck,
-  Search
+  Search,
+  PlusCircle,
+  Edit2
 } from 'lucide-react';
 
 export const PolicyList = () => {
   const { polizas, clientes, ramos } = useCRM();
   const [selectedBranch, setSelectedBranch] = useState('todos');
   const [searchTerm, setSearchTerm] = useState('');
+  const [isNewPolicyOpen, setIsNewPolicyOpen] = useState(false);
+  const [editingPolicy, setEditingPolicy] = useState(null);
 
   const filteredPolicies = polizas.filter((p) => {
     const matchesBranch = selectedBranch === 'todos' || p.ramo === selectedBranch;
@@ -43,7 +49,7 @@ export const PolicyList = () => {
           </p>
         </div>
 
-        {/* Search */}
+        {/* Search & Actions */}
         <div className="flex items-center space-x-3">
           <div className="relative w-48 sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -55,6 +61,13 @@ export const PolicyList = () => {
               className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1A237E]"
             />
           </div>
+          <button
+            onClick={() => setIsNewPolicyOpen(true)}
+            className="bg-[#1A237E] hover:bg-[#283593] text-white text-xs px-4 py-2 rounded-xl font-extrabold transition-all flex items-center space-x-1.5 shadow-sm shrink-0"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>+ Emitir Póliza</span>
+          </button>
         </div>
       </div>
 
@@ -97,6 +110,7 @@ export const PolicyList = () => {
                 <th className="py-3.5 px-5">Vigencia / Vencimiento</th>
                 <th className="py-3.5 px-5">Prima Anual</th>
                 <th className="py-3.5 px-5">Estado / Semáforo</th>
+                <th className="py-3.5 px-5 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -146,6 +160,16 @@ export const PolicyList = () => {
                         </span>
                       )}
                     </td>
+
+                    <td className="py-4 px-5 text-right">
+                      <button
+                        onClick={() => setEditingPolicy(p)}
+                        className="p-2 rounded-xl bg-slate-100 hover:bg-[#1A237E] text-slate-600 hover:text-white transition-colors"
+                        title="Editar Póliza"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
@@ -153,6 +177,23 @@ export const PolicyList = () => {
           </table>
         </div>
       </div>
+
+      {/* New Policy Modal */}
+      {isNewPolicyOpen && (
+        <NewPolicyModal
+          isOpen={isNewPolicyOpen}
+          onClose={() => setIsNewPolicyOpen(false)}
+        />
+      )}
+
+      {/* Edit Policy Modal */}
+      {editingPolicy && (
+        <EditPolicyModal
+          policy={editingPolicy}
+          isOpen={!!editingPolicy}
+          onClose={() => setEditingPolicy(null)}
+        />
+      )}
     </div>
   );
 };

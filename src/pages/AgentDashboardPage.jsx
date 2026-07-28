@@ -11,6 +11,7 @@ import { ClientList } from '../components/clients/ClientList';
 import { ClientClaimFormModal } from '../components/clients/ClientClaimFormModal';
 import { PolicyList } from '../components/policies/PolicyList';
 import { ClaimList } from '../components/claims/ClaimList';
+import { RenewalNotificationsView } from '../components/renewals/RenewalNotificationsView';
 
 export const AgentDashboardPage = () => {
   const { toast, clientes, user } = useCRM();
@@ -47,6 +48,7 @@ export const AgentDashboardPage = () => {
             />
             <Route path="clientes" element={<ClientList />} />
             <Route path="polizas" element={<PolicyList />} />
+            <Route path="notificaciones" element={<RenewalNotificationsView />} />
             <Route
               path="siniestros"
               element={<ClaimList onOpenNewClaimModal={() => setIsClaimModalOpen(true)} />}

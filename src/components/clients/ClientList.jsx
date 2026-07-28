@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { useCRM } from '../../context/CRMContext';
 import { ClientClaimFormModal } from './ClientClaimFormModal';
+import { EditClientModal } from './EditClientModal';
+import { NewPolicyModal } from '../policies/NewPolicyModal';
+import { NewClientModal } from './NewClientModal';
+import { UserPlus } from 'lucide-react';
 import {
   Search,
   User,
@@ -10,14 +14,20 @@ import {
   PlusCircle,
   Mail,
   Phone,
-  MapPin
+  MapPin,
+  Edit2,
+  FilePlus,
+  Trash2
 } from 'lucide-react';
 
 export const ClientList = () => {
-  const { clientes, polizas, siniestros } = useCRM();
+  const { clientes, polizas, siniestros, deleteClient } = useCRM();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedClientForClaim, setSelectedClientForClaim] = useState(null);
   const [activeClient360, setActiveClient360] = useState(null);
+  const [editingClient, setEditingClient] = useState(null);
+  const [newPolicyClient, setNewPolicyClient] = useState(null);
+  const [isNewClientOpen, setIsNewClientOpen] = useState(false);
 
   const filteredClients = clientes.filter(
     (c) =>
@@ -38,7 +48,7 @@ export const ClientList = () => {
             </span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Consulta pólizas vigentes, siniestros y registra nuevas quejas o reclamos por cliente.
+            Consulta pólizas vigentes, edita datos de contacto, emite nuevas pólizas y gestiona siniestros.
           </p>
         </div>
 
@@ -53,6 +63,15 @@ export const ClientList = () => {
             className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1A237E]"
           />
         </div>
+        <button
+    onClick={() => setIsNewClientOpen(true)}
+    className="bg-[#1A237E] hover:bg-[#283593] text-white text-xs px-4 py-2 rounded-xl font-extrabold transition-all flex items-center space-x-1.5 shadow-sm shrink-0"
+  >
+    <UserPlus className="w-4 h-4" />
+    <span>+ Registrar Cliente</span>
+  </button>
+
+        
       </div>
 
       {/* Clients Cards Grid */}
@@ -81,9 +100,26 @@ export const ClientList = () => {
                       <span className="text-[11px] text-slate-500">ID: {client.identificacion}</span>
                     </div>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-[#E8F5E9] text-[#2E7D32] border border-[#4CAF50]/30">
-                    {client.estado}
-                  </span>
+
+                  <div className="flex items-center space-x-1.5">
+                    <button
+                      onClick={() => setEditingClient(client)}
+                      className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#1A237E] text-slate-500 hover:text-white transition-colors"
+                      title="Editar datos del cliente"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => deleteClient(client.id, client.nombre)}
+                      className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition-colors"
+                      title="Eliminar cliente"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-[#E8F5E9] text-[#2E7D32] border border-[#4CAF50]/30">
+                      {client.estado}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="text-xs text-slate-600 space-y-1.5 pt-1">
@@ -118,17 +154,25 @@ export const ClientList = () => {
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                 <button
                   onClick={() => setActiveClient360(client)}
-                  className="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs py-2 rounded-xl font-bold transition-colors flex items-center justify-center space-x-1"
+                  className="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs py-2 rounded-xl font-bold transition-colors flex items-center justify-center space-x-1"
                 >
-                  <span>Ver Expediente</span>
+                  <span>Expediente</span>
+                </button>
+
+                <button
+                  onClick={() => setNewPolicyClient(client)}
+                  className="w-1/3 bg-[#E8EAF6] hover:bg-[#3F51B5] text-[#1A237E] hover:text-white border border-[#3F51B5]/20 text-xs py-2 rounded-xl font-bold transition-all flex items-center justify-center space-x-1"
+                >
+                  <FilePlus className="w-3.5 h-3.5" />
+                  <span>+ Póliza</span>
                 </button>
 
                 <button
                   onClick={() => setSelectedClientForClaim(client)}
-                  className="w-1/2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs py-2 rounded-xl font-extrabold transition-all flex items-center justify-center space-x-1"
+                  className="w-1/3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs py-2 rounded-xl font-extrabold transition-all flex items-center justify-center space-x-1"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
-                  <span>+ Siniestro / Queja</span>
+                  <span>+ Siniestro</span>
                 </button>
               </div>
             </div>
@@ -142,6 +186,32 @@ export const ClientList = () => {
           client={selectedClientForClaim}
           isOpen={!!selectedClientForClaim}
           onClose={() => setSelectedClientForClaim(null)}
+        />
+      )}
+
+      {/* Edit Client Modal */}
+      {editingClient && (
+        <EditClientModal
+          client={editingClient}
+          isOpen={!!editingClient}
+          onClose={() => setEditingClient(null)}
+        />
+      )}
+
+      {/* New Policy Modal */}
+      {newPolicyClient && (
+        <NewPolicyModal
+          initialClientId={newPolicyClient.id}
+          isOpen={!!newPolicyClient}
+          onClose={() => setNewPolicyClient(null)}
+        />
+      )}
+
+      {/* New Client Modal */}
+      {isNewClientOpen && (
+        <NewClientModal
+          isOpen={isNewClientOpen}
+          onClose={() => setIsNewClientOpen(false)}
         />
       )}
 
@@ -163,21 +233,39 @@ export const ClientList = () => {
               </button>
             </div>
 
-            {/* Quick Action in 360° view */}
-            <div className="flex items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200">
-              <div className="text-xs text-slate-700">
-                <span className="font-semibold">Acción Rápida de Atención al Cliente</span>
-              </div>
+            {/* Quick Actions in 360° view */}
+            <div className="flex items-center justify-between gap-2 bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <button
                 onClick={() => {
                   const target = activeClient360;
-                  setActiveClient360(null);
+                  setEditingClient(target);
+                }}
+                className="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs px-3.5 py-2 rounded-xl font-bold transition-colors flex items-center space-x-1"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+                <span>Editar Cliente</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  const target = activeClient360;
+                  setNewPolicyClient(target);
+                }}
+                className="bg-[#1A237E] hover:bg-[#283593] text-white text-xs px-3.5 py-2 rounded-xl font-bold transition-colors flex items-center space-x-1"
+              >
+                <FilePlus className="w-3.5 h-3.5" />
+                <span>+ Emitir Póliza</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  const target = activeClient360;
                   setSelectedClientForClaim(target);
                 }}
                 className="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold transition-colors flex items-center space-x-1"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
-                <span>Registrar Siniestro / Queja</span>
+                <span>+ Siniestro / Queja</span>
               </button>
             </div>
 
@@ -191,7 +279,6 @@ export const ClientList = () => {
                 {polizas
                   .filter((p) => p.clienteId === activeClient360.id)
                   .map((p) => {
-                    // Calculadora de recordatorios
                     const expiryDate = new Date(p.fechaVencimiento + 'T00:00:00');
                     const subtractDays = (days) => {
                       const d = new Date(expiryDate);
@@ -258,3 +345,4 @@ export const ClientList = () => {
     </div>
   );
 };
+

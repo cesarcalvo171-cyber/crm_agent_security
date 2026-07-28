@@ -5,7 +5,7 @@ import { useCRM } from '../../context/CRMContext';
 import { X, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export const ConvertLeadModal = ({ lead, isOpen, onClose }) => {
-  const { convertLeadToClientAndPolicy, aseguradoras } = useCRM();
+  const { convertLeadToClientAndPolicy, aseguradoras, ramos } = useCRM();
 
   if (!isOpen || !lead) return null;
 
@@ -62,7 +62,9 @@ export const ConvertLeadModal = ({ lead, isOpen, onClose }) => {
           </div>
           <div>
             <span className="text-slate-400 block text-[10px] uppercase font-bold">Ramo Solicitado</span>
-            <span className="font-semibold text-white capitalize">{lead.ramo}</span>
+            <span className="font-semibold text-white capitalize">
+              {ramos.find(r => r.id === lead.ramo)?.nombre || lead.ramo}
+            </span>
           </div>
           <div>
             <span className="text-slate-400 block text-[10px] uppercase font-bold">Contacto</span>

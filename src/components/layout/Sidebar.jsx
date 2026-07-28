@@ -11,7 +11,8 @@ import {
   Shield,
   LogOut,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Bell
 } from 'lucide-react';
 
 export const Sidebar = () => {
@@ -26,7 +27,8 @@ export const Sidebar = () => {
     { path: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/app/leads', label: 'Prospectos (Leads)', icon: Users, badge: activeLeadsCount },
     { path: '/app/clientes', label: 'Clientes (Portafolio)', icon: Briefcase },
-    { path: '/app/polizas', label: 'Pólizas y Renovación', icon: FileCheck2, badge: expiringPoliciesCount },
+    { path: '/app/polizas', label: 'Pólizas en Cartera', icon: FileCheck2, badge: expiringPoliciesCount },
+    { path: '/app/notificaciones', label: 'Notificaciones Renovación', icon: Bell },
     { path: '/app/siniestros', label: 'Reclamos y Siniestros', icon: AlertTriangle, badge: openClaimsCount },
   ];
 
